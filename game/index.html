@@ -1,0 +1,139 @@
+<!-- SPDX-License-Identifier: MIT -->
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Mirrorwick — Spot the Difference</title>
+<meta name="description" content="Mirrorwick: six hand-painted twin pictures, ten quiet differences hidden in each. Click either twin to mark what changed.">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="grain" aria-hidden="true"></div>
+<header class="masthead">
+  <div class="brand">
+    <svg class="mark" viewBox="0 0 48 48" aria-hidden="true"><circle cx="17" cy="24" r="13" fill="none" stroke="currentColor" stroke-width="3"/><circle cx="31" cy="24" r="13" fill="none" stroke="currentColor" stroke-width="3" opacity=".55"/><circle cx="24" cy="24" r="3.4" fill="currentColor"/></svg>
+    <div>
+      <h1>Mirrorwick</h1>
+      <p class="tag">Twin paintings, ten quiet lies in each.</p>
+    </div>
+  </div>
+  <div class="mast-tools">
+    <label class="diff-label" for="difficulty">Difficulty</label>
+    <select id="difficulty" aria-label="Difficulty">
+      <option value="cozy">Cozy · wide rings</option>
+      <option value="classic" selected>Classic</option>
+      <option value="expert">Expert · tight rings</option>
+    </select>
+    <button id="soundBtn" class="ghost" aria-pressed="true" title="Toggle sound (S)">Sound on</button>
+    <button id="helpBtn" class="ghost" aria-haspopup="dialog">How to play</button>
+  </div>
+</header>
+
+<main>
+  <!-- Gallery -->
+  <section id="gallery" aria-label="Choose a painting">
+    <div class="gallery-head">
+      <h2>The gallery wall</h2>
+      <p>Six pairs of paintings hang here. Each right-hand twin hides <strong>exactly ten differences</strong> from its partner. Pick a frame — or press <kbd>1</kbd>–<kbd>6</kbd>.</p>
+      <p class="total-line" id="totalLine" role="status"></p>
+    </div>
+    <div id="cards" class="cards"></div>
+  </section>
+
+  <!-- Play -->
+  <section id="play" hidden aria-label="Spot the difference board">
+    <div class="hud" role="region" aria-label="Game status">
+      <button id="backBtn" class="ghost">← Gallery</button>
+      <div class="hud-title">
+        <h2 id="sceneName">—</h2>
+        <p id="sceneSub">—</p>
+      </div>
+      <div class="stat big" aria-label="Differences remaining">
+        <span class="stat-num" id="remainNum">10</span>
+        <span class="stat-lab">still hiding</span>
+      </div>
+      <div class="stat"><span class="stat-num" id="foundNum">0/10</span><span class="stat-lab">found</span></div>
+      <div class="stat"><span class="stat-num" id="timer">0:00</span><span class="stat-lab">time</span></div>
+      <div class="stat"><span class="stat-num" id="score">0</span><span class="stat-lab">score</span></div>
+      <div class="stat"><span class="stat-num" id="streak">×0</span><span class="stat-lab">streak</span></div>
+      <div class="stat"><span class="stat-num" id="mistakes">0</span><span class="stat-lab">mistakes</span></div>
+      <div class="hud-actions">
+        <button id="hintBtn" class="primary" title="Reveal one difference (H)">Hint · <span id="hintsLeft">3</span></button>
+        <button id="lensBtn" class="ghost" aria-pressed="false" title="Magnifier lens (M)">Magnifier</button>
+        <button id="restartBtn" class="ghost" title="Restart this painting (R)">Restart</button>
+      </div>
+    </div>
+    <div class="progress" role="progressbar" aria-label="Differences found" aria-valuemin="0" aria-valuemax="10" aria-valuenow="0" id="progressBar">
+      <div id="progressFill"></div>
+      <div class="pips" id="pips" aria-hidden="true"></div>
+    </div>
+    <p id="message" class="message" role="status" aria-live="polite">Click a spot on either painting where the twins disagree.</p>
+    <div class="twins" id="twins">
+      <figure class="frame">
+        <div class="canvas-wrap">
+          <canvas id="leftCanvas" width="800" height="600" tabindex="0" role="img"
+            aria-label="Left painting. Use arrow keys to move the crosshair, Enter to mark a difference."></canvas>
+          <canvas class="overlay" id="leftOverlay" width="800" height="600" aria-hidden="true"></canvas>
+        </div>
+        <figcaption><span class="cap-dot orig"></span> The original</figcaption>
+      </figure>
+      <div class="versus" aria-hidden="true">vs</div>
+      <figure class="frame">
+        <div class="canvas-wrap">
+          <canvas id="rightCanvas" width="800" height="600" tabindex="0" role="img"
+            aria-label="Right painting, the twin with ten differences. Use arrow keys to move the crosshair, Enter to mark a difference."></canvas>
+          <canvas class="overlay" id="rightOverlay" width="800" height="600" aria-hidden="true"></canvas>
+        </div>
+        <figcaption><span class="cap-dot twin"></span> The twin · 10 changes</figcaption>
+      </figure>
+      <canvas id="lens" width="220" height="220" hidden aria-hidden="true"></canvas>
+    </div>
+    <p class="keys">Mouse: click either twin · <kbd>←↑↓→</kbd> crosshair · <kbd>Enter</kbd> mark · <kbd>H</kbd> hint · <kbd>M</kbd> magnifier · <kbd>R</kbd> restart · <kbd>Esc</kbd> gallery</p>
+  </section>
+</main>
+
+<dialog id="winDialog" aria-labelledby="winTitle">
+  <div class="win-sheet">
+    <p class="win-kicker">Painting restored</p>
+    <h2 id="winTitle">Every difference found</h2>
+    <div class="stars" id="winStars" aria-label="Star rating"></div>
+    <dl class="win-grid">
+      <div><dt>Time</dt><dd id="winTime">—</dd></div>
+      <div><dt>Score</dt><dd id="winScore">—</dd></div>
+      <div><dt>Mistakes</dt><dd id="winMistakes">—</dd></div>
+      <div><dt>Hints used</dt><dd id="winHints">—</dd></div>
+      <div><dt>Best streak</dt><dd id="winStreak">—</dd></div>
+      <div><dt>Difficulty</dt><dd id="winDiff">—</dd></div>
+    </dl>
+    <p id="winNote" class="win-note"></p>
+    <div class="win-actions">
+      <button id="winNext" class="primary">Next painting →</button>
+      <button id="winReplay" class="ghost">Replay</button>
+      <button id="winGallery" class="ghost">Gallery</button>
+    </div>
+  </div>
+</dialog>
+
+<dialog id="helpDialog" aria-labelledby="helpTitle">
+  <div class="win-sheet help">
+    <h2 id="helpTitle">How to play</h2>
+    <ul>
+      <li>Two paintings hang side by side. The right twin differs in <strong>exactly ten places</strong>: a colour swapped, an object missing, a shape quietly changed.</li>
+      <li>Click the spot on <strong>either</strong> painting. A correct find rings both twins with a gold circle and a check.</li>
+      <li>A wrong click costs 150 points and breaks your streak. Consecutive finds build a streak bonus.</li>
+      <li>You have <strong>3 hints</strong> per painting; a hint pulses around one hiding place on both twins.</li>
+      <li>The <strong>magnifier</strong> (M) follows your cursor at 2.2× for tiny details.</li>
+      <li>Keyboard: arrows move the crosshair, Enter marks, H hints, R restarts, Esc returns to the gallery.</li>
+      <li>Finish fast with few mistakes and no hints to earn three stars. Expert difficulty shrinks the rings you must click inside.</li>
+    </ul>
+    <div class="win-actions"><button id="helpClose" class="primary">Back to the gallery</button></div>
+  </div>
+</dialog>
+
+<footer>
+  <p>Mirrorwick · six original paintings drawn in code, no images, no network · progress is kept in this browser only</p>
+</footer>
+<script src="src/game.js"></script>
+</body>
+</html>
